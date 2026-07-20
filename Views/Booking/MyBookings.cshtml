@@ -1,0 +1,90 @@
+@model MyBookingsViewModel
+@{
+    ViewData["Title"] = "Lượt đặt của tôi";
+    int used = Model.WeeklyQuotaMinutes - Model.RemainingQuotaMinutes;
+    double pct = Model.WeeklyQuotaMinutes > 0 ? Math.Min(100, (double)used / Model.WeeklyQuotaMinutes * 100) : 0;
+}
+<div class="container py-5">
+    <h4 class="ss-section-title mb-4">Lượt đặt của tôi</h4>
+
+    <div class="ss-card p-4 mb-4">
+        <h6 class="mb-2"><i class="bi bi-clock-history"></i> Hạn mức giờ đặt phòng tuần này</h6>
+        <div class="quota-bar mb-2"><div class="quota-bar-fill" style="width:@pct.ToString("0")%"></div></div>
+        <p class="small text-secondary mb-0">Đã dùng @used / @Model.WeeklyQuotaMinutes phút · Còn lại <strong>@Model.RemainingQuotaMinutes phút</strong></p>
+    </div>
+
+    <h6 class="ss-section-title mb-3">Sắp tới</h6>
+    @if (!Model.Upcoming.Any())
+    {
+        <p class="small text-secondary mb-4">Bạn chưa có lượt đặt nào sắp tới. <a asp-controller="Rooms" asp-action="Index">Đặt phòng ngay</a></p>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            @foreach (var b in Model.Upcoming)
+            {
+                <div class="col-md-6">
+                    <div class="ss-card p-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>@b.Room?.Name</strong>
+                            <span class="ss-badge-status status-@b.Status">@b.Status</span>
+                        </div>
+                        <p class="small text-secondary mb-2"><i class="bi bi-calendar3"></i> @b.Date.ToString("dd/MM/yyyy") · @b.StartTime.ToString(@"hh\:mm") - @b.EndTime.ToString(@"hh\:mm")</p>
+                        <p class="small mb-2">@b.Purpose</p>
+                        @if (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Approved)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@b.Id" method="post" onsubmit="return confirm('Bạn chắc chắn muốn huỷ lượt đặt này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">Huỷ lượt đặt</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <h6 class="ss-section-title mb-3">Lịch sử</h6>
+    @if (!Model.History.Any())
+    {
+        <p class="small text-secondary">Chưa có lịch sử đặt phòng.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var b in Model.History)
+            {
+                <div class="col-md-6">
+                    <div class="ss-card p-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong>@b.Room?.Name</strong>
+                            <span class="ss-badge-status status-@b.Status">@b.Status</span>
+                        </div>
+                        <p class="small text-secondary mb-2"><i class="bi bi-calendar3"></i> @b.Date.ToString("dd/MM/yyyy") · @b.StartTime.ToString(@"hh\:mm") - @b.EndTime.ToString(@"hh\:mm")</p>
+
+                        @if (b.Status == BookingStatus.Completed && b.Review == null)
+                        {
+                            <form asp-controller="Booking" asp-action="SubmitReview" method="post" class="mt-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="bookingId" value="@b.Id" />
+                                <select name="rating" class="form-select form-select-sm mb-2">
+                                    <option value="5">★★★★★ Tuyệt vời</option>
+                                    <option value="4">★★★★☆ Tốt</option>
+                                    <option value="3">★★★☆☆ Bình thường</option>
+                                    <option value="2">★★☆☆☆ Tạm</option>
+                                    <option value="1">★☆☆☆☆ Không hài lòng</option>
+                                </select>
+                                <textarea name="comment" class="form-control form-control-sm mb-2" rows="2" placeholder="Nhận xét của bạn..."></textarea>
+                                <button type="submit" class="btn btn-ss-primary btn-sm w-100">Gửi đánh giá</button>
+                            </form>
+                        }
+                        else if (b.Status == BookingStatus.Rejected && !string.IsNullOrEmpty(b.AdminNote))
+                        {
+                            <p class="small text-danger mb-0"><i class="bi bi-info-circle"></i> Lý do từ chối: @b.AdminNote</p>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

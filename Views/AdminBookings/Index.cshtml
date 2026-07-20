@@ -1,0 +1,38 @@
+@model List<Booking>
+@{
+    ViewData["Title"] = "Quản lý lượt đặt phòng";
+    Layout = "_AdminLayout";
+    var selected = ViewBag.SelectedStatus as BookingStatus?;
+}
+<h4 class="ss-section-title mb-4">Quản lý lượt đặt phòng (@Model.Count)</h4>
+
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    <a asp-action="Index" class="btn btn-sm @(selected == null ? "btn-ss-primary" : "btn-outline-secondary")">Tất cả</a>
+    @foreach (BookingStatus s in Enum.GetValues(typeof(BookingStatus)))
+    {
+        <a asp-action="Index" asp-route-status="@s" class="btn btn-sm @(selected == s ? "btn-ss-primary" : "btn-outline-secondary")">@s</a>
+    }
+</div>
+
+<div class="ss-card p-3">
+    <table class="table align-middle">
+        <thead><tr><th>Mã</th><th>Phòng</th><th>Sinh viên</th><th>Ngày / Giờ</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td class="small fw-semibold">@b.Code</td>
+                    <td class="small">@b.Room?.Name</td>
+                    <td class="small">@b.AppUser?.FullName <br /><span class="text-secondary">@b.AppUser?.StudentCode</span></td>
+                    <td class="small">@b.Date.ToString("dd/MM/yyyy")<br />@b.StartTime.ToString(@"hh\:mm") - @b.EndTime.ToString(@"hh\:mm")</td>
+                    <td><span class="ss-badge-status status-@b.Status">@b.Status</span></td>
+                    <td class="text-end"><a asp-action="Details" asp-route-id="@b.Id" class="btn btn-sm btn-outline-secondary">Chi tiết</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (!Model.Any())
+    {
+        <p class="text-secondary small mb-0">Không có lượt đặt nào phù hợp.</p>
+    }
+</div>

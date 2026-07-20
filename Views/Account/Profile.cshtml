@@ -1,0 +1,29 @@
+@model AppUser
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+    int remaining = (int)ViewBag.RemainingQuota;
+    int total = Model.WeeklyQuotaMinutes;
+    int used = total - remaining;
+    double pct = total > 0 ? Math.Min(100, (double)used / total * 100) : 0;
+}
+<div class="container py-5" style="max-width:640px;">
+    <h4 class="ss-section-title mb-4">Hồ sơ của tôi</h4>
+    <div class="ss-card p-4 mb-4">
+        <div class="row g-3">
+            <div class="col-md-6"><span class="small text-secondary">Họ tên</span><div class="fw-semibold">@Model.FullName</div></div>
+            <div class="col-md-6"><span class="small text-secondary">Mã số sinh viên</span><div class="fw-semibold">@Model.StudentCode</div></div>
+            <div class="col-md-6"><span class="small text-secondary">Email</span><div class="fw-semibold">@Model.Email</div></div>
+            <div class="col-md-6"><span class="small text-secondary">Số điện thoại</span><div class="fw-semibold">@Model.Phone</div></div>
+            <div class="col-md-6"><span class="small text-secondary">Khoa / Viện</span><div class="fw-semibold">@Model.Faculty</div></div>
+            <div class="col-md-6"><span class="small text-secondary">Tổng lượt đã đặt</span><div class="fw-semibold">@ViewBag.TotalBookings</div></div>
+        </div>
+    </div>
+
+    <div class="ss-card p-4">
+        <h6 class="mb-3"><i class="bi bi-clock-history"></i> Hạn mức giờ đặt phòng tuần này</h6>
+        <div class="quota-bar mb-2">
+            <div class="quota-bar-fill" style="width:@pct.ToString("0")%"></div>
+        </div>
+        <p class="small text-secondary mb-0">Đã dùng @used / @total phút · Còn lại <strong>@remaining phút</strong></p>
+    </div>
+</div>

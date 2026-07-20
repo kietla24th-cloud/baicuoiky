@@ -1,0 +1,30 @@
+@model List<Equipment>
+@{
+    ViewData["Title"] = "Thiết bị mượn kèm";
+}
+<div class="container py-5">
+    <h4 class="ss-section-title mb-2">Thiết bị mượn kèm phòng học</h4>
+    <p class="text-secondary mb-4">Các thiết bị dưới đây có thể được chọn mượn kèm khi bạn đặt phòng học nhóm.</p>
+
+    <div class="row g-4">
+        @foreach (var group in Model.GroupBy(e => e.Category))
+        {
+            <div class="col-12">
+                <h6 class="fw-bold text-secondary">@group.Key</h6>
+            </div>
+            @foreach (var eq in group)
+            {
+                <div class="col-md-3">
+                    <div class="ss-card">
+                        <img src="@(string.IsNullOrEmpty(eq.Image) ? "https://placehold.co/400x300" : eq.Image)" alt="@eq.Name" />
+                        <div class="ss-card-body">
+                            <h6 class="mb-1">@eq.Name</h6>
+                            <p class="small text-secondary mb-1">@eq.Description</p>
+                            <span class="badge text-bg-light border small">Số lượng: @eq.TotalQuantity</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

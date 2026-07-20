@@ -1,0 +1,80 @@
+@model List<Room>
+@{
+    ViewData["Title"] = "Danh sách phòng học nhóm";
+    var buildings = (List<string>)ViewBag.Buildings;
+}
+<div class="container py-5">
+    <h4 class="ss-section-title mb-4">Danh sách phòng học nhóm</h4>
+
+    <form method="get" class="ss-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="small fw-semibold">Tòa nhà</label>
+                <select name="building" class="form-select">
+                    <option value="">Tất cả</option>
+                    @foreach (var b in buildings)
+                    {
+                        <option value="@b" selected="@(ViewBag.SelectedBuilding == b)">@b</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="small fw-semibold">Sức chứa tối thiểu</label>
+                <input type="number" name="minCapacity" class="form-control" value="@ViewBag.SelectedCapacity" placeholder="Ví dụ: 6" />
+            </div>
+            <div class="col-md-3">
+                <label class="small fw-semibold">Tiện ích</label>
+                <input type="text" name="amenity" class="form-control" value="@ViewBag.SelectedAmenity" placeholder="Ví dụ: Máy chiếu" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-ss-primary w-100"><i class="bi bi-funnel"></i> Lọc phòng</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        @foreach (var room in Model)
+        {
+            <div class="col-md-4">
+                <div class="ss-card">
+                    <div style="position:relative">
+                        <img src="@(room.Images.FirstOrDefault() ?? "https://placehold.co/600x400")" alt="@room.Name" />
+                        @if (room.Status != RoomStatus.Active)
+                        {
+                            <span class="ss-badge-status status-Rejected" style="position:absolute; top:10px; right:10px;">
+                                @(room.Status == RoomStatus.Maintenance ? "Đang bảo trì" : "Ngừng hoạt động")
+                            </span>
+                        }
+                    </div>
+                    <div class="ss-card-body">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-1">@room.Name</h6>
+                            <span class="rating-stars small"><i class="bi bi-star-fill"></i> @room.RatingAvg.ToString("0.0")</span>
+                        </div>
+                        <p class="small text-secondary mb-2">
+                            <i class="bi bi-geo-alt"></i> @room.Building, tầng @room.Floor · <i class="bi bi-people"></i> tối đa @room.Capacity người
+                        </p>
+                        <div class="mb-3">
+                            @foreach (var a in room.Amenities.Take(3))
+                            {
+                                <span class="badge rounded-pill text-bg-light border small me-1">@a</span>
+                            }
+                        </div>
+                        @if (room.Status == RoomStatus.Active)
+                        {
+                            <a asp-controller="Rooms" asp-action="Details" asp-route-id="@room.Id" class="btn btn-ss-primary btn-sm w-100">Xem lịch trống</a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary btn-sm w-100" disabled>Tạm không nhận đặt</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        @if (!Model.Any())
+        {
+            <p class="text-secondary">Không tìm thấy phòng phù hợp với bộ lọc.</p>
+        }
+    </div>
+</div>

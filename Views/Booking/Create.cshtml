@@ -1,0 +1,59 @@
+@model CreateBookingViewModel
+@{
+    ViewData["Title"] = "Xác nhận đặt phòng";
+}
+<div class="container py-5" style="max-width:640px;">
+    <h4 class="ss-section-title mb-4">Xác nhận đặt phòng</h4>
+
+    <div class="ss-card p-3 mb-4">
+        <div class="d-flex justify-content-between">
+            <div>
+                <h6 class="mb-1">@Model.Room?.Name</h6>
+                <p class="small text-secondary mb-0"><i class="bi bi-geo-alt"></i> @Model.Room?.Building, tầng @Model.Room?.Floor</p>
+            </div>
+            <div class="text-end">
+                <div class="fw-semibold">@Model.Date.ToString("dd/MM/yyyy")</div>
+                <div class="small text-secondary">@Model.StartTime - @Model.EndTime</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info small"><i class="bi bi-clock"></i> Hạn mức giờ còn lại trong tuần của bạn: <strong>@Model.RemainingQuotaMinutes phút</strong></div>
+
+    <form asp-action="Create" method="post" class="ss-card p-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="RoomId" />
+        <input type="hidden" name="Date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+        <input type="hidden" asp-for="StartTime" />
+        <input type="hidden" asp-for="EndTime" />
+
+        <div class="mb-3">
+            <label class="form-label small fw-semibold">Mục đích sử dụng phòng</label>
+            <input asp-for="Purpose" class="form-control" placeholder="Ví dụ: Họp nhóm chuẩn bị bảo vệ đồ án" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label small fw-semibold">Số người tham gia</label>
+            <input asp-for="ParticipantsCount" type="number" min="1" max="@Model.Room?.Capacity" class="form-control" />
+            <div class="form-text">Tối đa @Model.Room?.Capacity người.</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label small fw-semibold">Mượn kèm thiết bị (tuỳ chọn)</label>
+            <div class="row g-2">
+                @foreach (var eq in Model.AvailableEquipments)
+                {
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="SelectedEquipmentIds" value="@eq.Id" id="eq@(eq.Id)" />
+                            <label class="form-check-label small" for="eq@(eq.Id)">@eq.Name</label>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-ss-primary w-100"><i class="bi bi-check2-circle"></i> Gửi yêu cầu đặt phòng</button>
+        <p class="small text-secondary text-center mt-2 mb-0">Yêu cầu của bạn sẽ ở trạng thái "Chờ duyệt" cho đến khi quản trị viên xác nhận.</p>
+    </form>
+</div>

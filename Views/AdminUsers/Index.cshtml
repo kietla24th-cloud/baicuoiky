@@ -1,0 +1,52 @@
+@model List<AppUser>
+@{
+    ViewData["Title"] = "Quản lý sinh viên";
+    Layout = "_AdminLayout";
+    var used = (Dictionary<int, int>)ViewBag.UsedMinutes;
+}
+<h4 class="ss-section-title mb-4">Quản lý sinh viên (@Model.Count(u => u.Role == UserRole.Student))</h4>
+
+<div class="ss-card p-3">
+    <table class="table align-middle">
+        <thead><tr><th>Họ tên</th><th>MSSV</th><th>Khoa</th><th>Vai trò</th><th>Hạn mức tuần</th><th>Đã dùng tuần này</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td class="small fw-semibold">@u.FullName</td>
+                    <td class="small">@u.StudentCode</td>
+                    <td class="small">@u.Faculty</td>
+                    <td class="small">@u.Role</td>
+                    <td class="small">
+                        <form asp-action="UpdateQuota" method="post" class="d-flex gap-1">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <input type="number" name="weeklyQuotaMinutes" value="@u.WeeklyQuotaMinutes" class="form-control form-control-sm" style="width:80px" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Lưu</button>
+                        </form>
+                    </td>
+                    <td class="small">@(used.ContainsKey(u.Id) ? used[u.Id] : 0) phút</td>
+                    <td>
+                        @if (u.IsLocked)
+                        {
+                            <span class="ss-badge-status status-Rejected">Đã khóa</span>
+                        }
+                        else
+                        {
+                            <span class="ss-badge-status status-Approved">Hoạt động</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (u.Role != UserRole.Admin)
+                        {
+                            <form asp-action="ToggleLock" asp-route-id="@u.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@(u.IsLocked ? "Mở khóa" : "Khóa")</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

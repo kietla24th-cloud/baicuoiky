@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+    var featuredRooms = (List<Room>)ViewBag.FeaturedRooms;
+    var announcements = (List<Announcement>)ViewBag.PinnedAnnouncements;
+}
+
+<section class="ss-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-5 mb-3">Đặt phòng học nhóm chỉ trong vài chạm</h1>
+                <p class="lead" style="opacity:.9">Chọn phòng, chọn khung giờ trống, mượn kèm thiết bị nếu cần — hệ thống tự động kiểm tra trùng lịch và hạn mức giờ của bạn.</p>
+                <a asp-controller="Rooms" asp-action="Index" class="btn btn-ss-primary btn-lg mt-2"><i class="bi bi-search"></i> Tìm phòng trống ngay</a>
+            </div>
+            <div class="col-lg-5 mt-4 mt-lg-0">
+                <div class="d-flex gap-3">
+                    <div class="stat-box flex-grow-1">
+                        <div class="fs-3 fw-bold">@ViewBag.TotalRooms</div>
+                        <div class="small">Phòng đang hoạt động</div>
+                    </div>
+                    <div class="stat-box flex-grow-1">
+                        <div class="fs-3 fw-bold">@ViewBag.TotalBookingsToday</div>
+                        <div class="small">Lượt đặt hôm nay</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container my-5">
+    <h4 class="ss-section-title mb-4">Phòng được đánh giá cao</h4>
+    <div class="row g-4">
+        @foreach (var room in featuredRooms)
+        {
+            <div class="col-md-4">
+                <div class="ss-card">
+                    <img src="@(room.Images.FirstOrDefault() ?? "https://placehold.co/600x400")" alt="@room.Name" />
+                    <div class="ss-card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="mb-1">@room.Name</h6>
+                            <span class="rating-stars small"><i class="bi bi-star-fill"></i> @room.RatingAvg.ToString("0.0")</span>
+                        </div>
+                        <p class="small text-secondary mb-2"><i class="bi bi-geo-alt"></i> @room.Building, tầng @room.Floor · <i class="bi bi-people"></i> tối đa @room.Capacity người</p>
+                        <a asp-controller="Rooms" asp-action="Details" asp-route-id="@room.Id" class="btn btn-ss-primary btn-sm w-100">Xem lịch trống</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="container mb-5">
+    <h4 class="ss-section-title mb-4">Thông báo mới nhất</h4>
+    <div class="row g-4">
+        @foreach (var a in announcements)
+        {
+            <div class="col-md-4">
+                <div class="ss-card">
+                    <img src="@a.Image" alt="@a.Title" />
+                    <div class="ss-card-body">
+                        @if (a.IsPinned)
+                        {
+                            <span class="ss-badge-status status-Pending mb-2 d-inline-block"><i class="bi bi-pin-angle-fill"></i> Ghim</span>
+                        }
+                        <h6>@a.Title</h6>
+                        <p class="small text-secondary">@a.Summary</p>
+                        <a asp-controller="Announcements" asp-action="Details" asp-route-id="@a.Id" class="small fw-semibold">Đọc tiếp <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

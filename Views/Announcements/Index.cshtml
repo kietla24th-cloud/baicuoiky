@@ -1,0 +1,27 @@
+@model List<Announcement>
+@{
+    ViewData["Title"] = "Thông báo";
+}
+<div class="container py-5">
+    <h4 class="ss-section-title mb-4">Thông báo</h4>
+    <div class="row g-4">
+        @foreach (var a in Model)
+        {
+            <div class="col-md-4">
+                <div class="ss-card">
+                    <img src="@(string.IsNullOrEmpty(a.Image) ? "https://placehold.co/600x400" : a.Image)" alt="@a.Title" />
+                    <div class="ss-card-body">
+                        @if (a.IsPinned)
+                        {
+                            <span class="ss-badge-status status-Pending mb-2 d-inline-block"><i class="bi bi-pin-angle-fill"></i> Ghim</span>
+                        }
+                        <h6>@a.Title</h6>
+                        <p class="small text-secondary mb-2">@a.Summary</p>
+                        <p class="small text-secondary mb-2"><i class="bi bi-calendar3"></i> @a.PublishedAt.ToString("dd/MM/yyyy")</p>
+                        <a asp-controller="Announcements" asp-action="Details" asp-route-id="@a.Id" class="btn btn-ss-outline btn-sm w-100" style="color:var(--ss-navy); border-color:var(--ss-navy);">Đọc tiếp</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

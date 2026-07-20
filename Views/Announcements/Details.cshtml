@@ -1,0 +1,26 @@
+@model Announcement
+@{
+    ViewData["Title"] = Model.Title;
+    var others = (List<Announcement>)ViewBag.Others;
+}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <img src="@(string.IsNullOrEmpty(Model.Image) ? "https://placehold.co/800x500" : Model.Image)" class="w-100 rounded-4 mb-3" style="max-height:360px; object-fit:cover;" />
+            <p class="small text-secondary"><i class="bi bi-calendar3"></i> @Model.PublishedAt.ToString("dd/MM/yyyy")</p>
+            <h3>@Model.Title</h3>
+            <p style="white-space:pre-line;">@Model.Content</p>
+            <a asp-controller="Announcements" asp-action="Index" class="small"><i class="bi bi-arrow-left"></i> Quay lại danh sách thông báo</a>
+        </div>
+        <div class="col-lg-4">
+            <h6 class="ss-section-title mb-3">Thông báo khác</h6>
+            @foreach (var o in others)
+            {
+                <a asp-controller="Announcements" asp-action="Details" asp-route-id="@o.Id" class="ss-card d-block p-3 mb-2">
+                    <strong class="small">@o.Title</strong>
+                    <p class="small text-secondary mb-0">@o.PublishedAt.ToString("dd/MM/yyyy")</p>
+                </a>
+            }
+        </div>
+    </div>
+</div>

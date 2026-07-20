@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Tổng quan";
+    Layout = "_AdminLayout";
+    var recentBookings = (List<Booking>)ViewBag.RecentBookings;
+    var topRooms = ViewBag.TopRooms;
+}
+<h4 class="ss-section-title mb-4">Tổng quan hệ thống</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="small text-secondary">Tổng số phòng</div>
+            <div class="num">@ViewBag.TotalRooms</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="small text-secondary">Sinh viên đã đăng ký</div>
+            <div class="num">@ViewBag.TotalUsers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="small text-secondary">Lượt đặt chờ duyệt</div>
+            <div class="num text-warning">@ViewBag.PendingBookings</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="small text-secondary">Lượt đặt hôm nay</div>
+            <div class="num">@ViewBag.TodayBookings</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="ss-card p-3">
+            <h6 class="mb-3">Lượt đặt gần đây</h6>
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr><th>Mã</th><th>Phòng</th><th>Sinh viên</th><th>Ngày</th><th>Trạng thái</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in recentBookings)
+                    {
+                        <tr>
+                            <td class="small">@b.Code</td>
+                            <td class="small">@b.Room?.Name</td>
+                            <td class="small">@b.AppUser?.FullName</td>
+                            <td class="small">@b.Date.ToString("dd/MM")</td>
+                            <td><span class="ss-badge-status status-@b.Status">@b.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <a asp-controller="AdminBookings" asp-action="Index" class="small">Xem tất cả lượt đặt <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="ss-card p-3">
+            <h6 class="mb-3">Phòng được đặt nhiều nhất</h6>
+            @foreach (var item in topRooms)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small">@item.Room.Name</span>
+                    <span class="badge text-bg-light border">@item.Count lượt</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

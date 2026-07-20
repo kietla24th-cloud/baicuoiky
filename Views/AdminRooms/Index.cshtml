@@ -1,0 +1,99 @@
+@model List<Room>
+@{
+    ViewData["Title"] = "Quản lý phòng học";
+    Layout = "_AdminLayout";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="ss-section-title mb-0">Quản lý phòng học (@Model.Count)</h4>
+    <button class="btn btn-ss-primary" data-bs-toggle="modal" data-bs-target="#createModal"><i class="bi bi-plus-lg"></i> Thêm phòng</button>
+</div>
+
+<div class="ss-card p-3">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Mã</th><th>Tên phòng</th><th>Tòa nhà / Tầng</th><th>Sức chứa</th><th>Đánh giá</th><th>Trạng thái</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="small fw-semibold">@r.Code</td>
+                    <td class="small">@r.Name</td>
+                    <td class="small">@r.Building, tầng @r.Floor</td>
+                    <td class="small">@r.Capacity người</td>
+                    <td class="small"><i class="bi bi-star-fill rating-stars"></i> @r.RatingAvg.ToString("0.0") (@r.RatingCount)</td>
+                    <td><span class="ss-badge-status status-@(r.Status == RoomStatus.Active ? "Approved" : r.Status == RoomStatus.Maintenance ? "Pending" : "Rejected")">@r.Status</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal@(r.Id)"><i class="bi bi-pencil"></i></button>
+                        <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa/vô hiệu hóa phòng này?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+
+                <div class="modal fade" id="editModal@(r.Id)" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <form asp-action="Edit" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <div class="modal-header"><h6 class="modal-title">Sửa phòng: @r.Name</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                                <div class="modal-body">
+                                    <div class="row g-2">
+                                        <div class="col-md-4"><label class="small">Mã phòng</label><input name="code" class="form-control" value="@r.Code" /></div>
+                                        <div class="col-md-8"><label class="small">Tên phòng</label><input name="name" class="form-control" value="@r.Name" /></div>
+                                        <div class="col-md-4"><label class="small">Tòa nhà</label><input name="building" class="form-control" value="@r.Building" /></div>
+                                        <div class="col-md-4"><label class="small">Tầng</label><input name="floor" type="number" class="form-control" value="@r.Floor" /></div>
+                                        <div class="col-md-4"><label class="small">Sức chứa</label><input name="capacity" type="number" class="form-control" value="@r.Capacity" /></div>
+                                        <div class="col-md-6"><label class="small">Giờ mở cửa</label><input name="openTime" type="time" class="form-control" value="@r.OpenTime.ToString(@"hh\:mm")" /></div>
+                                        <div class="col-md-6"><label class="small">Giờ đóng cửa</label><input name="closeTime" type="time" class="form-control" value="@r.CloseTime.ToString(@"hh\:mm")" /></div>
+                                        <div class="col-md-6">
+                                            <label class="small">Trạng thái</label>
+                                            <select name="status" class="form-select">
+                                                @foreach (RoomStatus s in Enum.GetValues(typeof(RoomStatus)))
+                                                {
+                                                    <option value="@s" selected="@(s == r.Status)">@s</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-12"><label class="small">Mô tả</label><textarea name="description" class="form-control" rows="2">@r.Description</textarea></div>
+                                        <div class="col-md-6"><label class="small">Ảnh (mỗi dòng 1 URL)</label><textarea name="imagesRaw" class="form-control" rows="3">@string.Join("\n", r.Images)</textarea></div>
+                                        <div class="col-md-6"><label class="small">Tiện ích (mỗi dòng 1 mục)</label><textarea name="amenitiesRaw" class="form-control" rows="3">@string.Join("\n", r.Amenities)</textarea></div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer"><button class="btn btn-ss-primary" type="submit">Lưu thay đổi</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header"><h6 class="modal-title">Thêm phòng mới</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="row g-2">
+                        <div class="col-md-4"><label class="small">Mã phòng</label><input name="code" class="form-control" required /></div>
+                        <div class="col-md-8"><label class="small">Tên phòng</label><input name="name" class="form-control" required /></div>
+                        <div class="col-md-4"><label class="small">Tòa nhà</label><input name="building" class="form-control" /></div>
+                        <div class="col-md-4"><label class="small">Tầng</label><input name="floor" type="number" class="form-control" value="1" /></div>
+                        <div class="col-md-4"><label class="small">Sức chứa</label><input name="capacity" type="number" class="form-control" value="4" /></div>
+                        <div class="col-md-6"><label class="small">Giờ mở cửa</label><input name="openTime" type="time" class="form-control" value="07:00" /></div>
+                        <div class="col-md-6"><label class="small">Giờ đóng cửa</label><input name="closeTime" type="time" class="form-control" value="21:00" /></div>
+                        <div class="col-12"><label class="small">Mô tả</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+                        <div class="col-md-6"><label class="small">Ảnh (mỗi dòng 1 URL)</label><textarea name="imagesRaw" class="form-control" rows="3"></textarea></div>
+                        <div class="col-md-6"><label class="small">Tiện ích (mỗi dòng 1 mục)</label><textarea name="amenitiesRaw" class="form-control" rows="3"></textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-ss-primary" type="submit">Thêm phòng</button></div>
+            </form>
+        </div>
+    </div>
+</div>

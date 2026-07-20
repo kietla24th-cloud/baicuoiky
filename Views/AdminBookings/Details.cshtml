@@ -1,0 +1,83 @@
+@model Booking
+@{
+    ViewData["Title"] = "Chi tiết lượt đặt";
+    Layout = "_AdminLayout";
+}
+<a asp-action="Index" class="small mb-3 d-inline-block"><i class="bi bi-arrow-left"></i> Quay lại danh sách</a>
+<h4 class="ss-section-title mb-4">Lượt đặt @Model.Code</h4>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ss-card p-4">
+            <div class="d-flex justify-content-between mb-3">
+                <h6 class="mb-0">Thông tin lượt đặt</h6>
+                <span class="ss-badge-status status-@Model.Status">@Model.Status</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6"><span class="small text-secondary">Phòng</span><div class="fw-semibold">@Model.Room?.Name</div></div>
+                <div class="col-md-6"><span class="small text-secondary">Sinh viên</span><div class="fw-semibold">@Model.AppUser?.FullName (@Model.AppUser?.StudentCode)</div></div>
+                <div class="col-md-6"><span class="small text-secondary">Ngày</span><div class="fw-semibold">@Model.Date.ToString("dd/MM/yyyy")</div></div>
+                <div class="col-md-6"><span class="small text-secondary">Khung giờ</span><div class="fw-semibold">@Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</div></div>
+                <div class="col-md-6"><span class="small text-secondary">Số người tham gia</span><div class="fw-semibold">@Model.ParticipantsCount</div></div>
+                <div class="col-md-6"><span class="small text-secondary">Ngày tạo yêu cầu</span><div class="fw-semibold">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div></div>
+                <div class="col-12"><span class="small text-secondary">Mục đích</span><div class="fw-semibold">@Model.Purpose</div></div>
+                @if (Model.Equipments.Any())
+                {
+                    <div class="col-12">
+                        <span class="small text-secondary">Thiết bị mượn kèm</span>
+                        <ul class="mb-0">
+                            @foreach (var eq in Model.Equipments)
+                            {
+                                <li class="small">@eq.Equipment?.Name × @eq.Quantity</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.AdminNote))
+                {
+                    <div class="col-12"><span class="small text-secondary">Ghi chú quản trị</span><div class="fw-semibold text-danger">@Model.AdminNote</div></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="ss-card p-4">
+            <h6 class="mb-3">Xử lý lượt đặt</h6>
+            @if (Model.Status == BookingStatus.Pending)
+            {
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="mb-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-ss-primary w-100"><i class="bi bi-check2"></i> Duyệt lượt đặt</button>
+                </form>
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="Lý do từ chối" />
+                    <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-x-lg"></i> Từ chối</button>
+                </form>
+            }
+            else if (Model.Status == BookingStatus.Approved)
+            {
+                <form asp-action="CheckIn" asp-route-id="@Model.Id" method="post" class="mb-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-ss-primary w-100"><i class="bi bi-door-open"></i> Check-in sinh viên</button>
+                </form>
+                <form asp-action="MarkNoShow" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-person-dash"></i> Đánh dấu vắng mặt</button>
+                </form>
+            }
+            else if (Model.Status == BookingStatus.CheckedIn)
+            {
+                <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-ss-primary w-100"><i class="bi bi-flag"></i> Đánh dấu hoàn thành</button>
+                </form>
+            }
+            else
+            {
+                <p class="small text-secondary mb-0">Lượt đặt này đã ở trạng thái cuối, không còn thao tác khả dụng.</p>
+            }
+        </div>
+    </div>
+</div>

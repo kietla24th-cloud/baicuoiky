@@ -1,0 +1,77 @@
+@model List<Announcement>
+@{
+    ViewData["Title"] = "Quản lý thông báo";
+    Layout = "_AdminLayout";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="ss-section-title mb-0">Quản lý thông báo (@Model.Count)</h4>
+    <button class="btn btn-ss-primary" data-bs-toggle="modal" data-bs-target="#createModal"><i class="bi bi-plus-lg"></i> Đăng thông báo</button>
+</div>
+
+<div class="ss-card p-3">
+    <table class="table align-middle">
+        <thead><tr><th>Tiêu đề</th><th>Ngày đăng</th><th>Ghim</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td class="small fw-semibold">@a.Title</td>
+                    <td class="small">@a.PublishedAt.ToString("dd/MM/yyyy")</td>
+                    <td class="small">@(a.IsPinned ? "Có" : "Không")</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal@(a.Id)"><i class="bi bi-pencil"></i></button>
+                        <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa thông báo này?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+
+                <div class="modal fade" id="editModal@(a.Id)" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <form asp-action="Edit" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <div class="modal-header"><h6 class="modal-title">Sửa thông báo</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                                <div class="modal-body">
+                                    <label class="small">Tiêu đề</label><input name="title" class="form-control mb-2" value="@a.Title" />
+                                    <label class="small">Tóm tắt</label><input name="summary" class="form-control mb-2" value="@a.Summary" />
+                                    <label class="small">Nội dung</label><textarea name="content" class="form-control mb-2" rows="4">@a.Content</textarea>
+                                    <label class="small">Ảnh (URL)</label><input name="image" class="form-control mb-2" value="@a.Image" />
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="isPinned" value="true" id="pin@(a.Id)" checked="@a.IsPinned" />
+                                        <label class="form-check-label small" for="pin@(a.Id)">Ghim thông báo này</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer"><button class="btn btn-ss-primary" type="submit">Lưu thay đổi</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header"><h6 class="modal-title">Đăng thông báo mới</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <label class="small">Tiêu đề</label><input name="title" class="form-control mb-2" required />
+                    <label class="small">Tóm tắt</label><input name="summary" class="form-control mb-2" />
+                    <label class="small">Nội dung</label><textarea name="content" class="form-control mb-2" rows="4"></textarea>
+                    <label class="small">Ảnh (URL)</label><input name="image" class="form-control mb-2" />
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="isPinned" value="true" id="pinNew" />
+                        <label class="form-check-label small" for="pinNew">Ghim thông báo này</label>
+                    </div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-ss-primary" type="submit">Đăng thông báo</button></div>
+            </form>
+        </div>
+    </div>
+</div>
